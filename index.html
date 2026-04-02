@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Phân Tích Rủi Ro - Dự Án Không Thời Gian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #334155; }
+        .report-container { max-width: 1000px; margin: 2rem auto; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; }
+        .section-title { color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-top: 2.5rem; margin-bottom: 1.5rem; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+        .section-num { background-color: #3b82f6; color: white; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .chart-wrapper { position: relative; height: 320px; width: 100%; margin-bottom: 1.5rem; background: #fff; border: 1px solid #f1f5f9; border-radius: 8px; padding: 10px; }
+        .highlight-box { background-color: #f0fdf4; border-left: 4px solid #22c55e; padding: 1.25rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .warning-box { background-color: #fffbeb; border-left: 4px solid #f59e0b; padding: 1.25rem; border-radius: 0 0.5rem 0.5rem 0; }
+        table th { background-color: #f8fafc; color: #475569; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="report-container">
+        
+        <!-- Header -->
+        <div class="bg-slate-900 text-white p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-10 text-9xl"><i class="fas fa-chart-pie"></i></div>
+            <div class="uppercase tracking-wider text-blue-400 text-sm font-bold mb-3"><i class="fas fa-graduation-cap mr-2"></i>Báo cáo Phân tích Đầu tư - Kế hoạch kinh doanh</div>
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 leading-tight">Phân Tích Rủi Ro Chi Phí Dự Án<br><span class="text-2xl text-slate-300 font-normal">Quán Cà Phê "Không Thời Gian"</span></h1>
+            <p class="text-slate-300 text-lg border-l-4 border-blue-500 pl-4 relative z-10">
+                Thưa Thầy, báo cáo này ứng dụng <strong>Mô phỏng Monte Carlo</strong> để kiểm định lại tính an toàn của Tổng mức đầu tư <strong>1,369 Triệu VNĐ</strong> mà nhóm đã lập trong bản kế hoạch kinh doanh.
+            </p>
+        </div>
+
+        <div class="p-8 md:p-10">
+            <!-- 01. Cấu trúc bài báo cáo -->
+            <h2 class="section-title"><span class="section-num">01</span> Đặt vấn đề & Mục tiêu phân tích</h2>
+            <p class="mb-4 text-justify leading-relaxed text-slate-600">
+                Trong bản kế hoạch kinh doanh đệ trình, nhóm đã lập Bảng dự toán chi phí đầu tư ban đầu (CAPEX) tổng cộng là <strong>1,369,000,000 VNĐ</strong> (Đã bao gồm 100 triệu dự phòng). Tuy nhiên, cách tính dự phòng 100 triệu này mang tính chất <em>kinh nghiệm và cảm tính</em> (chiếm khoảng 7%). 
+                <br><br>
+                Để đánh giá một cách khoa học xem khoản dự phòng này có thực sự đủ khả năng chống chịu trước những biến động giá vật tư, mặt bằng và rủi ro thi công hay không, nhóm sử dụng phương pháp <strong>Monte Carlo</strong> để chạy 10.000 kịch bản ảo. Mục tiêu là xác định mức Tổng đầu tư theo chuẩn <strong>độ tin cậy 90% (P90)</strong>.
+            </p>
+
+            <!-- 02. Đề bài & Dữ liệu đầu vào -->
+            <h2 class="section-title"><span class="section-num">02</span> Dữ liệu đầu vào (Trích xuất từ Kế hoạch KD)</h2>
+            <p class="mb-4 text-slate-600">Dữ liệu ngân sách được trích xuất trực tiếp từ Phần I (Mục 2.2) trong bản kế hoạch của nhóm. Cụ thể: Thi công 980tr, Mặt bằng 135tr, Thiết bị 92tr, Lương & Marketing gộp 62tr. Nhóm tiến hành xây dựng dải rủi ro (Min - Max) cho các hạng mục này.</p>
+            
+            <div class="overflow-x-auto mb-6 shadow-sm rounded-lg border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="p-4 border-b">Hạng mục (ĐVT: Triệu VNĐ)</th>
+                            <th class="p-4 border-b text-center text-green-600">Min (Lạc quan)</th>
+                            <th class="p-4 border-b text-center text-blue-700 font-bold bg-blue-50">Most Likely (Dự toán gốc)</th>
+                            <th class="p-4 border-b text-center text-red-600">Max (Bi quan)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-4 font-medium">1. Thiết kế & thi công nội thất</td>
+                            <td class="p-4 text-center">850</td>
+                            <td class="p-4 text-center font-bold bg-blue-50/50">980</td>
+                            <td class="p-4 text-center">1,300</td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-4 font-medium">2. Thuê mặt bằng & Cọc 3 tháng</td>
+                            <td class="p-4 text-center">120</td>
+                            <td class="p-4 text-center font-bold bg-blue-50/50">135</td>
+                            <td class="p-4 text-center">180</td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-4 font-medium">3. Trang thiết bị (Máy pha, nội thất phụ...)</td>
+                            <td class="p-4 text-center">80</td>
+                            <td class="p-4 text-center font-bold bg-blue-50/50">92</td>
+                            <td class="p-4 text-center">140</td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="p-4 font-medium">4. Lương nhân sự (setup) & Marketing</td>
+                            <td class="p-4 text-center">50</td>
+                            <td class="p-4 text-center font-bold bg-blue-50/50">62</td>
+                            <td class="p-4 text-center">100</td>
+                        </tr>
+                        <tr class="bg-slate-100 font-bold border-t-2 border-slate-300 text-lg">
+                            <td class="p-4">Tổng Kế hoạch Cơ sở (Base Estimate)</td>
+                            <td class="p-4 text-center text-green-600">1,100</td>
+                            <td class="p-4 text-center text-blue-800 bg-blue-100">1,269</td>
+                            <td class="p-4 text-center text-red-600">1,720</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-slate-500 italic"><i class="fas fa-info-circle mr-1"></i> Lưu ý: Trong bản word, nhóm đã cộng thêm 100 Triệu dự phòng để ra con số 1,369 Triệu. Chúng ta sẽ đặt 1,369 Triệu làm <strong>Ngân sách trần (Target Budget)</strong> để kiểm định.</p>
+
+            <!-- 03. Kết quả Mô phỏng -->
+            <h2 class="section-title"><span class="section-num">03</span> Kết quả Mô phỏng (10,000 mẫu)</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-center">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-bold mb-1">Xác suất an toàn với 1,369 Tr</p>
+                    <p class="text-4xl font-black text-amber-500" id="valProb">--%</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-center">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-bold mb-1">Chi phí trung bình (Mean)</p>
+                    <p class="text-3xl font-bold text-blue-600 mt-2" id="valMean">--</p>
+                </div>
+                <div class="bg-green-50 p-5 rounded-xl border border-green-200 shadow-sm text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-green-500 text-white text-xs px-2 py-1 font-bold rounded-bl-lg">P90</div>
+                    <p class="text-xs text-green-800 uppercase tracking-widest font-bold mb-1">Mức tin cậy 90% (P90)</p>
+                    <p class="text-3xl font-bold text-green-700 mt-2" id="valP90">--</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <h3 class="font-bold text-slate-800 mb-2">a & b. Phân phối Tổng chi phí (Histogram)</h3>
+                    <p class="text-sm text-slate-600 mb-3 leading-relaxed">Đồ thị Histogram sau 10,000 lần chạy. Phần cột màu Đỏ thể hiện các kịch bản thực tế sẽ "đốt" sạch khoản dự phòng 100tr của nhóm và gây thâm hụt vốn.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="histogramChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800 mb-2">c. Chỉ số S-Curve (Đường cong lũy kế)</h3>
+                    <p class="text-sm text-slate-600 mb-3 leading-relaxed">Để tìm ra mức vốn thực sự an toàn (Đạt 90% xác suất thành công - P90), nhóm chiếu từ trục Y (90%) sang trục X trên đường S-Curve.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="scurveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 04. Phân tích Bổ sung -->
+            <h2 class="section-title"><span class="section-num">04</span> Phân tích Độ nhạy (Tornado Chart)</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div class="lg:col-span-5">
+                    <p class="text-sm text-slate-600 mb-4 text-justify leading-relaxed">
+                        Thưa Thầy, biểu đồ Tornado đo lường mức độ biến động (Max - Min) của từng hạng mục để xác định đâu là "tử huyệt" của chi phí đầu tư.
+                        <br><br>
+                        <strong>Kết luận từ biểu đồ:</strong> Đối với mô hình "Không Thời Gian", vì đặc thù yêu cầu cách âm, bàn ghế văn phòng và ổ điện cường độ cao, <strong>Thi công nội thất</strong> có biên độ rủi ro lớn nhất (Lên tới 450 Triệu). Đây là nguyên nhân chính có thể làm vỡ quỹ dự phòng 100 triệu của dự án.
+                    </p>
+                </div>
+                <div class="lg:col-span-7 chart-wrapper" style="height: 250px; border: none;">
+                    <canvas id="tornadoChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 05. Nhận xét & Đề xuất -->
+            <h2 class="section-title"><span class="section-num">05</span> Nhận xét & Đề xuất của Nhóm</h2>
+            
+            <div class="warning-box mb-6">
+                <h4 class="font-bold text-amber-800 text-lg mb-2"><i class="fas fa-search-dollar mr-2"></i>Phản biện mức dự phòng 100 Triệu ban đầu</h4>
+                <p class="text-amber-900 leading-relaxed">
+                    Kết quả mô phỏng cho thấy, với ngân sách <strong>1,369 Triệu VNĐ</strong> (Đã tính 100tr dự phòng), xác suất để dự án hoàn thành an toàn chỉ ở mức khoảng <strong><span id="txtProb"></span>%</strong> (Xấp xỉ mức trung bình Mean). Việc thiết lập dự phòng bằng kinh nghiệm cảm tính đã để lại lỗ hổng quản trị, khiến dự án có tới gần 50% nguy cơ phải đi vay mượn thêm hoặc phải cắt xén thiết bị trong lúc thi công.
+                </p>
+            </div>
+
+            <div class="highlight-box">
+                <h4 class="font-bold text-green-800 text-lg mb-3"><i class="fas fa-check-double mr-2"></i>Đề xuất Điều chỉnh Ngân Sách theo chuẩn P90</h4>
+                <p class="text-green-900 leading-relaxed mb-3">
+                    Để áp dụng bài học Kiểm soát chi phí và Rủi ro vào thực tiễn, nhóm đề xuất trình nhà đầu tư phê duyệt Tổng mức đầu tư mới ở mức tin cậy 90% (P90) là: <strong class="text-xl bg-white px-2 py-1 rounded shadow-sm text-green-700" id="txtP90"></strong> <strong>Triệu VNĐ</strong>.
+                </p>
+                <div class="bg-white/60 p-4 rounded-lg mt-3">
+                    <p class="font-semibold text-slate-800 mb-2">Cơ cấu giải ngân chuẩn xác:</p>
+                    <ul class="list-disc ml-6 text-slate-700 space-y-2">
+                        <li><strong>Ngân sách cơ sở (Baseline Budget):</strong> <span class="font-bold text-blue-700">1,269 Triệu VNĐ</span>. (Dùng để chốt hợp đồng thi công, thuê nhà).</li>
+                        <li><strong>Quỹ dự phòng rủi ro chính xác (Contingency Reserve):</strong> <span class="font-bold text-red-600" id="txtContingency"></span> <strong>Triệu VNĐ</strong> (Thay vì 100 triệu như tính nhẩm ban đầu). Mức này bảo vệ dự án khỏi sự "đội giá" tiềm tàng từ nhà thầu thi công nội thất.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        // 1. Data Setup (Khớp 100% với file word)
+        const projectData = [
+            { name: "1. Thi công nội thất", min: 850, ml: 980, max: 1300 },
+            { name: "2. Thuê mặt bằng & Cọc", min: 120, ml: 135, max: 180 },
+            { name: "3. Trang thiết bị", min: 80, ml: 92, max: 140 },
+            { name: "4. Lương NV & Marketing", min: 50, ml: 62, max: 100 }
+        ];
+        
+        // Ngân sách dự kiến ban đầu trong báo cáo: 1269 (Base) + 100 (Dự phòng) = 1369
+        const targetBudget = 1369; 
+        const iterations = 10000;
+        let results = [];
+
+        // 2. Hàm phân phối tam giác (Triangular Distribution)
+        function randomTriangular(min, mode, max) {
+            let u = Math.random();
+            let c = (mode - min) / (max - min);
+            if (u <= c) return min + Math.sqrt(u * (max - min) * (mode - min));
+            else return max - Math.sqrt((1 - u) * (max - min) * (max - mode));
+        }
+
+        // 3. Thực thi thuật toán
+        for (let i = 0; i < iterations; i++) {
+            let totalCost = 0;
+            projectData.forEach(item => {
+                totalCost += randomTriangular(item.min, item.ml, item.max);
+            });
+            results.push(totalCost);
+        }
+
+        // 4. Xử lý & Phân tích Kết quả
+        results.sort((a, b) => a - b);
+        
+        const p90Cost = results[Math.floor(iterations * 0.90)];
+        const meanCost = results.reduce((sum, val) => sum + val, 0) / iterations;
+        const probSuccess = (results.filter(val => val <= targetBudget).length / iterations) * 100;
+        
+        const baselineTotal = projectData.reduce((sum, item) => sum + item.ml, 0); // Sẽ bằng 1269
+        const contingency = p90Cost - baselineTotal;
+
+        // 5. Cập nhật số liệu lên giao diện
+        document.getElementById('valProb').innerText = probSuccess.toFixed(1) + "%";
+        document.getElementById('txtProb').innerText = probSuccess.toFixed(1);
+        document.getElementById('valMean').innerText = meanCost.toLocaleString('en-US', {maximumFractionDigits: 0});
+        document.getElementById('valP90').innerText = p90Cost.toLocaleString('en-US', {maximumFractionDigits: 0});
+        document.getElementById('txtP90').innerText = p90Cost.toLocaleString('en-US', {maximumFractionDigits: 0});
+        document.getElementById('txtContingency').innerText = contingency.toLocaleString('en-US', {maximumFractionDigits: 0});
+
+        // 6. KHỞI TẠO BIỂU ĐỒ (Chart.js)
+        Chart.defaults.font.family = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // --- A. Histogram Chart ---
+        const ctxHist = document.getElementById('histogramChart').getContext('2d');
+        const numBins = 40;
+        const minVal = results[0];
+        const maxVal = results[results.length - 1];
+        const binWidth = (maxVal - minVal) / numBins;
+        
+        let histBins = Array(numBins).fill(0);
+        let histLabels = [];
+
+        for (let i = 0; i < numBins; i++) histLabels.push((minVal + i * binWidth).toFixed(0));
+        results.forEach(val => {
+            let idx = Math.floor((val - minVal) / binWidth);
+            if(idx >= numBins) idx = numBins - 1;
+            histBins[idx]++;
+        });
+
+        // Màu sắc: Xanh (Dưới mức 1369), Đỏ (Vượt 1369 - Vỡ quỹ dự phòng)
+        let histColors = histLabels.map(label => parseFloat(label) <= targetBudget ? 'rgba(59, 130, 246, 0.8)' : 'rgba(239, 68, 68, 0.7)');
+
+        new Chart(ctxHist, {
+            type: 'bar',
+            data: {
+                labels: histLabels,
+                datasets: [{
+                    label: 'Tần suất kịch bản',
+                    data: histBins,
+                    backgroundColor: histColors,
+                    borderRadius: 2,
+                    barPercentage: 0.95,
+                    categoryPercentage: 1
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: { callbacks: { title: (items) => `Chi phí mô phỏng: ~${items[0].label} Triệu` } },
+                    annotation: {
+                        // Vẽ đường Target Budget
+                    }
+                },
+                scales: { 
+                    x: { title: { display: true, text: 'Tổng chi phí dự án (Triệu VNĐ)', font: {weight: 'bold'} }, grid: {display: false} }, 
+                    y: { display: false } 
+                }
+            }
+        });
+
+        // --- B. S-Curve Chart ---
+        const ctxScurve = document.getElementById('scurveChart').getContext('2d');
+        let cdfData = [];
+        let cumulative = 0;
+        for (let i = 0; i < numBins; i++) {
+            cumulative += histBins[i];
+            cdfData.push((cumulative / iterations) * 100);
+        }
+
+        new Chart(ctxScurve, {
+            type: 'line',
+            data: {
+                labels: histLabels,
+                datasets: [{
+                    label: 'Độ tin cậy (%)',
+                    data: cdfData,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'Ngân sách chuẩn bị (Triệu VNĐ)', font: {weight: 'bold'} }, grid: {display: false} },
+                    y: { title: { display: true, text: 'Xác suất thành công (%)' }, min: 0, max: 100, ticks: { callback: v => v + "%" } }
+                }
+            }
+        });
+
+        // --- C. Tornado Chart ---
+        const ctxTornado = document.getElementById('tornadoChart').getContext('2d');
+        let tornadoData = projectData.map(item => ({
+            name: item.name, spread: item.max - item.min
+        })).sort((a, b) => b.spread - a.spread);
+
+        new Chart(ctxTornado, {
+            type: 'bar',
+            data: {
+                labels: tornadoData.map(d => d.name),
+                datasets: [{
+                    label: 'Biên độ rủi ro biến động (Max - Min)',
+                    data: tornadoData.map(d => d.spread),
+                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Quay ngang
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'Mức độ biến động (Triệu VNĐ)' }, grid: {color: '#f1f5f9'} },
+                    y: { grid: {display: false}, ticks: { font: {weight: 'bold'} } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
